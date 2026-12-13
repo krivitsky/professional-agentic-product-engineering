@@ -27,9 +27,10 @@ vercel pull --yes --environment=production >/dev/null || { echo "✘ vercel pull
 vercel build --prod --yes >/dev/null || { echo "✘ vercel build failed — nothing deployed"; exit 1; }
 B=$(date +%s)
 OUT=$(vercel deploy --prebuilt --prod --yes 2>&1) || { echo "$OUT" | tail -15; echo "✘ deploy failed"; exit 1; }
-URL=$(echo "$OUT" | grep -oE "https://$PROJECT-[a-z0-9-]+\.vercel\.app" | head -1)
+URL=$(echo "$OUT" | grep -oE "https://$PROJECT-[a-z0-9-]+\.vercel\.app" | head -1 || true)
 [ -n "$URL" ] || { echo "$OUT" | tail -15; echo "✘ no deployment URL in the deploy output"; exit 1; }
-ID=$(vercel api "/v13/deployments/${URL#https://}" --raw 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin)['id'])")
+ID=$(vercel api "/v13/deployments/${URL#https://}" --raw 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin).get('id',''))")
+[ -n "$ID" ] || { echo "✘ could not read the deployment id of $URL — check it by hand (vercel inspect $URL)"; exit 1; }
 echo "deployed: $URL (push+gate+build $((B - T0))s, upload $(( $(date +%s) - B ))s)"
 i=0
 until [ "$(vercel api "/v13/deployments/${SITE#https://}" --raw 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin).get('id'))")" = "$ID" ]; do
