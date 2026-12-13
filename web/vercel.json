@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": false },
   "buildCommand": "node build.mjs",
   "outputDirectory": "dist",
   "cleanUrls": true,

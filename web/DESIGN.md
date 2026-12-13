@@ -107,12 +107,14 @@ The build fails, naming the part, if it can't read the opener, the `> **headline
 4. **`assets/harness-audit-banner.png`.** Resolved 2026-10-23: it now reads "a six-tier method", repainted in place (the source file is not in the repo).
 5. Social previews (LinkedIn, WhatsApp) cache the old OG card until they re-scrape.
 
-## 7. How to Ship (Once Alexey Says "Ship")
+## 7. How to Ship (Only When Alexey Says "Deploy")
+
+Production deploys only on Alexey's word (AK 2026-12-12/13). Since 2026-12-13 the site is **prebuilt**: a push to `main` deploys nothing (`web/vercel.json` has `"git": {"deploymentEnabled": false}`, and the Vercel project has `gitProviderOptions.createDeployments = disabled`; keep both). Never create a Vercel preview deploy: reviews run locally (`cd web && node build.mjs && npx serve dist -l tcp://0.0.0.0:3000`, link `http://192.168.178.56:3000/`).
 
 1. `git pull` main; merge `newstyle` into main (fast-forward if main hasn't moved).
 2. `cd web && node build.mjs` must pass (contrast gate, home parts, link check).
-3. Push main → Vercel builds production. `vercel ls professional-agentic-product-engineering` — top Production row must be `● Ready`; on error read `vercel inspect <url> --logs`.
-4. Check the live site with a browser (screenshot): homepage in Signal (the default), `?scheme=cyanotype`, `?scheme=paper`, the slider, menu drawer on home, docked menu on `/tier-3`, a 375px-wide mobile view, console clean. Check `/tier-7` still 301s to `/tier-5`.
+3. On "deploy": `scripts/ship.sh` from the repo root (it is linked to the Vercel project; rootDirectory is `web`). It pushes main (the `.githooks/pre-push` gate runs; never bypass), runs `vercel pull` + `vercel build --prod` on the Mac mini, `vercel deploy --prebuilt --prod`, waits until agenticengineering.guide serves the new deployment, runs the browser smoke (`~/src/aidy/cron/bin/site-smoke.mjs`: `/`, `/tier-3`, `/all-tips`, the first nav link; HTTP 200, title, no console errors, images load), checks `/tier-7` still 301s to `/tier-5`, and queues `/` for Google indexing when `guide.md` or `web/` changed. It prints push → live seconds; report them. A red smoke = production is broken: fix or `vercel rollback` at once.
+4. Check the look with a browser (screenshot): homepage in Signal (the default), `?scheme=cyanotype`, `?scheme=paper`, the slider, menu drawer on home, docked menu on `/tier-3`, a 375px-wide mobile view.
 5. Report the live URL to Alexey. Mark the task on the wiki page `PAPE Guide` (wiki repo, `wiki/projects/PAPE Guide.md`).
 
-Workspace rules that apply: source edits are done by the Devi agent and reviewed; never report done before the Vercel deploy is Ready and the live page is checked; US English.
+Workspace rules that apply: source edits are done by the Devi agent and reviewed; never report done before `scripts/ship.sh` finished green and the live page is checked; US English.

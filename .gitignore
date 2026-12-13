@@ -22,3 +22,7 @@ backlog.md
 
 # macOS
 .DS_Store
+
+# Vercel CLI link, pulled settings/env and local build output (prebuilt deploys)
+.vercel/
+.env*
